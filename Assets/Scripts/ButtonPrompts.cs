@@ -1,7 +1,5 @@
 using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.Video;
 
 public class ButtonPrompts : MonoBehaviour
@@ -30,6 +28,7 @@ public class ButtonPrompts : MonoBehaviour
         }
 
         player.clip = currentClip;
+        player.Play();
     }
 
     private void Update()
@@ -44,15 +43,6 @@ public class ButtonPrompts : MonoBehaviour
                 OnVideoNearEnd();
             }
         }
-
-        if (_goodOption == null || _badOption == null)
-        {
-            Debug.Log("good or bad option text not referenced! buttons will not show text!");
-            return;
-        }
-
-        _goodOption.text = clips.buttonTexts[_iterator].buttonText[0];
-        _badOption.text = clips.buttonTexts[_iterator].buttonText[1];
     }
 
     private void OnVideoNearEnd()
@@ -64,19 +54,54 @@ public class ButtonPrompts : MonoBehaviour
 
     public void NextGoodClip()
     {
-        _iterator++;
-        currentClip = clips.goodOptions[_iterator];
-        player.clip = currentClip;
-        goodButton.SetActive(false);
-        badButton.SetActive(false);
+        if (player.length - player.time <= 10f)
+        {
+            _iterator++;
+
+            player.Stop();
+            _clipNearEnd = false;
+
+            currentClip = clips.goodOptions[_iterator];
+            ButtonChosen();
+
+            TextChange();
+        }
     }
 
     public void NextBadClip()
     {
-        _iterator++;
-        currentClip = clips.badOptions[_iterator];
+        if (player.length - player.time <= 10f)
+        {
+            _iterator++;
+
+            player.Stop();
+            _clipNearEnd = false;
+
+            currentClip = clips.badOptions[_iterator];
+            ButtonChosen();
+
+            TextChange();
+        }
+    }
+
+    void ButtonChosen()
+    {
         player.clip = currentClip;
+        player.Play();
+
         goodButton.SetActive(false);
         badButton.SetActive(false);
+    }
+
+    void TextChange()
+    {
+        if (_goodOption == null || _badOption == null)
+        {
+            Debug.Log("good or bad option text not referenced! buttons will not show text!");
+            return;
+        }
+
+        _goodOption.text = clips.buttonTexts[_iterator].buttonText[0];
+        _badOption.text = clips.buttonTexts[_iterator].buttonText[1];
     }
 }
